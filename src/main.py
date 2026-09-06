@@ -1,10 +1,10 @@
 import os
 import logging
 from dotenv import load_dotenv
-from src.config import AppConfig
-from src.validators import validate_user_prompt
+from config import AppConfig
+from validators import validate_user_prompt
 from ollama import Client
-from src.resiliance import (
+from resiliance import (
     AIApplicationError,
     APIConnectionTimeoutError,
     ProviderRateLimitError
@@ -51,7 +51,75 @@ def execute_model_call(task: str) -> str:
             raise ProviderRateLimitError("Rate limit exceeded on provider endpoint.") from exc
         raise AIApplicationError(f"Unexpected provider dependency issue: {exc}") from exc
 
+def get_temprature(city:str) -> str:
+    """Get the current temprature of city
+        Args:
+         city: The name of the city
+        Returns 
+         the current temprature
+    """
+    tempratures ={
+        "New York":"22",
+        "London":"23",
+        "Tokyo":"24"
+    }
+    return tempratures.get(city,"Unknown")
 
+
+def get_tools_involved():
+     client = Client(
+            host=AppConfig.HOST,
+            headers={'Authorization': f'Bearer {AppConfig.API_KEY}'}
+        )
+     messages = [{"role": "user", "content": "What is the temperature in New York?"}]
+     response = client.chat(model=AppConfig.MODEL_TAG,messages=messages,tools=[get_temprature])
+     messages.append(response.message)
+     if response.message.tool_calls:
+        call = response.message.tool_calls[0]
+        result = get_temprature(**call.function.arguments)
+        messages.append({"role": "tool", "tool_name": call.function.name, "content": str(result)})
+        final_response = client.chat(model=AppConfig.MODEL_TAG,messages=messages,tools=[get_temprature])
+        print(final_response.message.content)
+        return final_response.message.content
+
+
+def add(a:int,b:int)->int:
+    """This functions take two integer arguments and gives thier sum"""
+    return a+b
+
+def multiply(a:int,b:int)->int:
+    """This functions take two arguments and multiply them and return the multiplied value"""
+    return a*b
+
+tool_dictionary={
+    "add":add,
+    "multiply":multiply
+}
+
+def parllel_tool_call():
+    messages=[{"role":"User","content":"perform the specific operation (10+12)*10"}]
+    client = Client(
+            host=AppConfig.HOST,
+            headers={'Authorization': f'Bearer {AppConfig.API_KEY}'}
+        )
+    while True:
+     response:ChatResponse =client.chat(model=AppConfig.MODEL_TAG,messages=messages,
+                                 tools=[add,multiply],think=True)
+     messages.append(response.message)
+     print(f"Thinking:,{response.message.thinking}")
+     print(f"Content:,{response.message.content}")
+     if response.message.tool_calls:
+      for tc in response.message.tool_calls:
+          if tc.function.name in tool_dictionary:
+              result=tool_dictionary[tc.function.name](**tc.function.arguments)
+              print(f"Tool called,{tc.function.name}")
+              print(f"Tool arguments,{tc.function.arguments}")
+              print(f"result,{result}")
+              messages.append({'role': 'tool', 'tool_name': tc.function.name, 'content': str(result)})
+     else:
+         break
+              
+         
 def get_prompt():
     """Application orchestration entry point managing user console interaction loops."""
     try:
@@ -72,5 +140,6 @@ def get_prompt():
 
 if __name__ == "__main__":
     AppConfig.validate()
-    get_prompt()
+    parllel_tool_call()
+    
     

@@ -1,4 +1,4 @@
-from src.config import AppConfig
+from config import AppConfig
 
 def validate_user_prompt(prompt: str) -> str:
     # 1. Check for None input safely

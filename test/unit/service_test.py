@@ -3,10 +3,10 @@ import logging
 from unittest.mock import MagicMock
 from unittest.mock import ANY
 from ollama import Client
-from src.main import get_prompt ,execute_model_call
-from src.resiliance import APIConnectionTimeoutError ,ProviderRateLimitError
-from src.config import AppConfig 
-from src.validators import validate_user_prompt
+from main import get_prompt ,execute_model_call,get_tools_involved,parllel_tool_call
+from resiliance import APIConnectionTimeoutError ,ProviderRateLimitError
+from config import AppConfig 
+from validators import validate_user_prompt
 @pytest.fixture
 def mock_client_instance():
     mock_instance=MagicMock(spec=Client)
@@ -33,7 +33,7 @@ def mock_client_instance():
 def test_prompt_ingested_successful(monkeypatch,mock_client_instance):
     monkeypatch.setattr('builtins.input',lambda _: "how to sleep")
     mock_instance,mock_factory_class=mock_client_instance
-    monkeypatch.setattr('src.main.Client',mock_factory_class)
+    monkeypatch.setattr('main.Client',mock_factory_class)
     result= get_prompt()
     assert result == "Sleep please" 
 
@@ -59,7 +59,7 @@ def mock_error_client_instance(request):
 def test_api_call_fails(monkeypatch,mock_error_client_instance):
     mock_client_factory_instance,expected_error_class=mock_error_client_instance
     monkeypatch.setattr('builtins.input', lambda _: "how to sleep")
-    monkeypatch.setattr('src.main.Client',mock_client_factory_instance)
+    monkeypatch.setattr('main.Client',mock_client_factory_instance)
     with pytest.raises(expected_error_class):
         result = execute_model_call("how to sleep")
 
@@ -82,4 +82,61 @@ def test_prompt_empty_fail(monkeypatch,caplog,input_string,expected_log_msg):
     assert len(caplog.records)==1
     assert expected_log_msg in caplog.records[0].message
 
-        
+
+@pytest.fixture
+def mock_tool_call_fixture():
+    mock_client=MagicMock(spec=Client)
+    mock_factory_class=MagicMock(return_value=mock_client)
+    
+    mock_first_function_call=MagicMock()
+    mock_first_function_call.function.name="get_temperature"
+    mock_first_function_call.function.arguments={"city": "New York"}
+    
+    mock_first_function_call_response=MagicMock()
+    mock_first_function_call_response.message.role= "assistant"
+    mock_first_function_call_response.message.content =""
+    mock_first_function_call_response.message.tool_calls = [mock_first_function_call]
+    
+    mock_final_response=MagicMock()
+    mock_final_response.message.content="The temprature in New York is 22.C"
+    mock_final_response.message.tool_calls =[]
+    mock_client.chat.side_effect=[mock_first_function_call_response,mock_final_response]
+    return mock_client,mock_factory_class
+
+def test_get_tools_involved(monkeypatch,mock_tool_call_fixture):
+    mock_client,mock_factory_class=mock_tool_call_fixture
+    monkeypatch.setattr('main.Client',mock_factory_class)
+    result=get_tools_involved()
+    assert result=="The temprature in New York is 22.C"
+
+@pytest.fixture
+def mock_tool_call_parellel_fixture():
+    mock_client=MagicMock(spec=Client)
+    mock_factory_class=MagicMock(return_value=mock_client)
+    mock_first_function_call=MagicMock()
+    mock_first_function_call.function.name="add"
+    mock_first_function_call.function.arguments={"a": 10, "b": 12}
+    
+    mock_second_function_call=MagicMock()
+    mock_second_function_call.function.name="multiply"
+    mock_second_function_call.function.arguments={"a": 22, "b": 12}
+
+    mock_function_call_response=MagicMock()
+    mock_function_call_response.message.role= "assistant"
+    mock_function_call_response.message.content =""
+    mock_function_call_response.message.tool_calls = [mock_first_function_call,mock_second_function_call]
+    mock_final_response=MagicMock()
+    mock_final_response.message.content="The answer is 264"
+    mock_final_response.message.tool_calls =[]
+    mock_client.chat.side_effect=[mock_function_call_response,mock_final_response]
+    return mock_client,mock_factory_class
+    
+
+def test_parllel_tool_involved(monkeypatch,mock_tool_call_parellel_fixture):
+    mock_client,mock_factory_class=mock_tool_call_parellel_fixture
+    monkeypatch.setattr('main.Client',mock_factory_class)
+    result=parllel_tool_call()
+ 
+    
+    
+    

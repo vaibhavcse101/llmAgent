@@ -3,7 +3,7 @@ import logging
 from unittest.mock import MagicMock
 from unittest.mock import ANY
 from ollama import Client
-from main import get_prompt ,execute_model_call,get_tools_involved,psequential_tool_call
+from main import get_prompt ,execute_model_call,get_tools_involved,sequential_tool_call
 from resilience import APIConnectionTimeoutError ,ProviderRateLimitError
 from config import AppConfig 
 from validators import validate_user_prompt

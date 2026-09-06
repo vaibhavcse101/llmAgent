@@ -141,6 +141,20 @@ def get_prompt():
 
 if __name__ == "__main__":
     AppConfig.validate()
-    parllel_tool_call()
-    
+    choice=input("""Enter the number corresponding to the operation you want to perform 
+                 1.Task Breakdown
+                 2.Tool Call
+                 3.Sequential Tool Call""").strip()
+    match choice:
+        case "1":
+            print("This function will take task and break it down to goals")
+            get_prompt()
+        case "2":
+            print("This function will execute a tool call")
+            get_tools_involved()
+        case "3":
+            print("This function will execute a sequential tool call")
+            sequential_tool_call()
+        case _:
+             print("Invalid choice! Please enter 1, 2, or 3.")    
     

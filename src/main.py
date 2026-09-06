@@ -97,7 +97,7 @@ tool_dictionary={
 }
 
 def sequential_tool_call():
-    messages=[{"role":"User","content":"perform the specific operation (10+12)*10"}]
+    messages=[{"role":"user","content":"perform the specific operation (10+12)*10"}]
     client = Client(
             host=AppConfig.HOST,
             headers={'Authorization': f'Bearer {AppConfig.API_KEY}'}

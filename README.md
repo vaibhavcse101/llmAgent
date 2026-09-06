@@ -1,5 +1,8 @@
 # llmAgent
-A basic level python-based application which takes an user input (task) and breaks it down into achievable goals
+A basic level python-based application which has following capability
+1.takes an user input (task) and breaks it down into achievable goals
+2.Execute a single tool call
+3.Execute a sequential tool call
 
 ---
 
@@ -29,7 +32,7 @@ MODEL_TAG=gpt-oss:120b
 ### 3. Run the Application
 Execute the command-line orchestrator:
 ```bash
-python -m src.main
+python -m main
 ```
 
 ### 4. Usage

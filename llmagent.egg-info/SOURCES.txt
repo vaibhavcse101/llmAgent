@@ -6,5 +6,5 @@ llmagent.egg-info/dependency_links.txt
 llmagent.egg-info/top_level.txt
 src/config.py
 src/main.py
-src/resiliance.py
+src/resilience.py
 src/validators.py

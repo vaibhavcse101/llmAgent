@@ -3,8 +3,8 @@ import logging
 from dotenv import load_dotenv
 from config import AppConfig
 from validators import validate_user_prompt
-from ollama import Client
-from resiliance import (
+from ollama import Client,ChatResponse
+from resilience import (
     AIApplicationError,
     APIConnectionTimeoutError,
     ProviderRateLimitError
@@ -51,19 +51,19 @@ def execute_model_call(task: str) -> str:
             raise ProviderRateLimitError("Rate limit exceeded on provider endpoint.") from exc
         raise AIApplicationError(f"Unexpected provider dependency issue: {exc}") from exc
 
-def get_temprature(city:str) -> str:
-    """Get the current temprature of city
+def get_temperature(city:str) -> str:
+    """Get the current temperature of city
         Args:
          city: The name of the city
         Returns 
-         the current temprature
+         the current temperature
     """
-    tempratures ={
+    temperatures ={
         "New York":"22",
         "London":"23",
         "Tokyo":"24"
     }
-    return tempratures.get(city,"Unknown")
+    return temperatures.get(city,"Unknown")
 
 
 def get_tools_involved():
@@ -72,19 +72,19 @@ def get_tools_involved():
             headers={'Authorization': f'Bearer {AppConfig.API_KEY}'}
         )
      messages = [{"role": "user", "content": "What is the temperature in New York?"}]
-     response = client.chat(model=AppConfig.MODEL_TAG,messages=messages,tools=[get_temprature])
+     response = client.chat(model=AppConfig.MODEL_TAG,messages=messages,tools=[get_temperature])
      messages.append(response.message)
      if response.message.tool_calls:
         call = response.message.tool_calls[0]
-        result = get_temprature(**call.function.arguments)
+        result = get_temperature(**call.function.arguments)
         messages.append({"role": "tool", "tool_name": call.function.name, "content": str(result)})
-        final_response = client.chat(model=AppConfig.MODEL_TAG,messages=messages,tools=[get_temprature])
+        final_response = client.chat(model=AppConfig.MODEL_TAG,messages=messages,tools=[get_temperature])
         print(final_response.message.content)
         return final_response.message.content
 
 
 def add(a:int,b:int)->int:
-    """This functions take two integer arguments and gives thier sum"""
+    """This functions take two integer arguments and gives their sum"""
     return a+b
 
 def multiply(a:int,b:int)->int:
@@ -96,7 +96,7 @@ tool_dictionary={
     "multiply":multiply
 }
 
-def parllel_tool_call():
+def sequential_tool_call():
     messages=[{"role":"User","content":"perform the specific operation (10+12)*10"}]
     client = Client(
             host=AppConfig.HOST,
@@ -118,6 +118,7 @@ def parllel_tool_call():
               messages.append({'role': 'tool', 'tool_name': tc.function.name, 'content': str(result)})
      else:
          break
+    return response.message.content
               
          
 def get_prompt():

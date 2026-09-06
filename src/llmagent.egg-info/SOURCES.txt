@@ -2,7 +2,7 @@ README.md
 pyproject.toml
 src/config.py
 src/main.py
-src/resiliance.py
+src/resilience.py
 src/validators.py
 src/llmagent.egg-info/PKG-INFO
 src/llmagent.egg-info/SOURCES.txt

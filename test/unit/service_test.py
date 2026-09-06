@@ -3,8 +3,8 @@ import logging
 from unittest.mock import MagicMock
 from unittest.mock import ANY
 from ollama import Client
-from main import get_prompt ,execute_model_call,get_tools_involved,parllel_tool_call
-from resiliance import APIConnectionTimeoutError ,ProviderRateLimitError
+from main import get_prompt ,execute_model_call,get_tools_involved,psequential_tool_call
+from resilience import APIConnectionTimeoutError ,ProviderRateLimitError
 from config import AppConfig 
 from validators import validate_user_prompt
 @pytest.fixture
@@ -98,7 +98,7 @@ def mock_tool_call_fixture():
     mock_first_function_call_response.message.tool_calls = [mock_first_function_call]
     
     mock_final_response=MagicMock()
-    mock_final_response.message.content="The temprature in New York is 22.C"
+    mock_final_response.message.content="The temperature in New York is 22.C"
     mock_final_response.message.tool_calls =[]
     mock_client.chat.side_effect=[mock_first_function_call_response,mock_final_response]
     return mock_client,mock_factory_class
@@ -107,7 +107,7 @@ def test_get_tools_involved(monkeypatch,mock_tool_call_fixture):
     mock_client,mock_factory_class=mock_tool_call_fixture
     monkeypatch.setattr('main.Client',mock_factory_class)
     result=get_tools_involved()
-    assert result=="The temprature in New York is 22.C"
+    assert result=="The temperature in New York is 22.C"
 
 @pytest.fixture
 def mock_tool_call_parellel_fixture():
@@ -119,23 +119,25 @@ def mock_tool_call_parellel_fixture():
     
     mock_second_function_call=MagicMock()
     mock_second_function_call.function.name="multiply"
-    mock_second_function_call.function.arguments={"a": 22, "b": 12}
+    mock_second_function_call.function.arguments={"a": 22, "b": 10}
 
     mock_function_call_response=MagicMock()
     mock_function_call_response.message.role= "assistant"
     mock_function_call_response.message.content =""
     mock_function_call_response.message.tool_calls = [mock_first_function_call,mock_second_function_call]
     mock_final_response=MagicMock()
-    mock_final_response.message.content="The answer is 264"
+    mock_final_response.message.content="The answer is 220"
     mock_final_response.message.tool_calls =[]
     mock_client.chat.side_effect=[mock_function_call_response,mock_final_response]
     return mock_client,mock_factory_class
     
 
-def test_parllel_tool_involved(monkeypatch,mock_tool_call_parellel_fixture):
+def test_sequential_tool_involved(monkeypatch,mock_tool_call_parellel_fixture):
     mock_client,mock_factory_class=mock_tool_call_parellel_fixture
     monkeypatch.setattr('main.Client',mock_factory_class)
-    result=parllel_tool_call()
+    result=sequential_tool_call()
+    assert result=="The answer is 220"
+
  
     
     

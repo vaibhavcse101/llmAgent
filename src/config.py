@@ -13,7 +13,7 @@ class AppConfig:
     TIMEOUT_SECONDS = float(os.environ.get('TIMEOUT_SECONDS', 30.0))
     HOST = os.environ.get('HOST','http://localhost:11434')
     MODEL_TAG = os.environ.get('MODEL_TAG','gpt-oss:120b')
-
+    LOOP_COUNTER=int(os.environ.get('LOOP_COUNTER'))
     @classmethod
     def validate(cls):
         if cls.API_KEY is None or len(cls.API_KEY) == 0:
@@ -30,3 +30,6 @@ class AppConfig:
         
         if not  cls.MODEL_TAG or not isinstance(cls.MODEL_TAG,str):
             raise RuntimeError("Missing model tag")
+        if not cls.LOOP_COUNTER or not isinstance(cls.LOOP_COUNTER, int):
+            raise RuntimeError("Missing or invalid LOOP_COUNTER")
+

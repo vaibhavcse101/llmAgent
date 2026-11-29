@@ -1,4 +1,3 @@
-import os
 import logging
 from dotenv import load_dotenv
 from config import AppConfig
@@ -82,7 +81,6 @@ def get_tools_involved():
         print(final_response.message.content)
         return final_response.message.content
 
-
 def add(a:int,b:int)->int:
     """This functions take two integer arguments and gives their sum"""
     return a+b
@@ -102,9 +100,11 @@ def sequential_tool_call():
             host=AppConfig.HOST,
             headers={'Authorization': f'Bearer {AppConfig.API_KEY}'}
         )
-    while True:
+    counter=AppConfig.LOOP_COUNTER
+    while counter >0 :
+     counter-=1
      response:ChatResponse =client.chat(model=AppConfig.MODEL_TAG,messages=messages,
-                                 tools=[add,multiply],think=True)
+                                 tools=list(tool_dictionary.values()),think=True)
      messages.append(response.message)
      print(f"Thinking:,{response.message.thinking}")
      print(f"Content:,{response.message.content}")
@@ -116,8 +116,13 @@ def sequential_tool_call():
               print(f"Tool arguments,{tc.function.arguments}")
               print(f"result,{result}")
               messages.append({'role': 'tool', 'tool_name': tc.function.name, 'content': str(result)})
+          else:
+              messages.append({'role': 'tool', 'tool_name': tc.function.name,
+                  'content': f"Tool '{tc.function.name}' does not exist. Available tools: {', '.join(tool_dictionary)}."})
      else:
          break
+     if counter == 0:
+        raise AIApplicationError("Tool failed to fetch result within the Threshold",AppConfig.LOOP_COUNTER)
     return response.message.content
               
          

@@ -3,6 +3,11 @@
     "python.analysis.autoSearchPaths": true,
     "python.analysis.useImportHeuristic": true,
     "python.analysis.autoSearchPaths": true,
-    "python.analysis.indexing": true
+    "python.analysis.indexing": true,
+    "python.testing.pytestArgs": [
+        "test"
+    ],
+    "python.testing.unittestEnabled": false,
+    "python.testing.pytestEnabled": true
 
 }

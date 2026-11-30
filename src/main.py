@@ -3,6 +3,7 @@ from dotenv import load_dotenv
 from config import AppConfig
 from validators import validate_user_prompt
 from ollama import Client,ChatResponse
+from schema import function_to_schema 
 from resilience import (
     AIApplicationError,
     APIConnectionTimeoutError,
@@ -104,7 +105,7 @@ def sequential_tool_call():
     while counter >0 :
      counter-=1
      response:ChatResponse =client.chat(model=AppConfig.MODEL_TAG,messages=messages,
-                                 tools=list(tool_dictionary.values()),think=True)
+                                 tools=[function_to_schema(function) for function in tool_dictionary.values()],think=True)
      messages.append(response.message)
      print(f"Thinking:,{response.message.thinking}")
      print(f"Content:,{response.message.content}")

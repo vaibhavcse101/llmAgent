@@ -112,7 +112,11 @@ def sequential_tool_call():
      if response.message.tool_calls:
       for tc in response.message.tool_calls:
           if tc.function.name in tool_dictionary:
-              result=tool_dictionary[tc.function.name](**tc.function.arguments)
+              try:
+                  result=tool_dictionary[tc.function.name](**tc.function.arguments)
+              except (TypeError, ValueError) as e:
+                  # wrong or missing arguments: tell the model so it can retry
+                  result=f"Error calling '{tc.function.name}': {e}"
               print(f"Tool called,{tc.function.name}")
               print(f"Tool arguments,{tc.function.arguments}")
               print(f"result,{result}")
@@ -121,10 +125,9 @@ def sequential_tool_call():
               messages.append({'role': 'tool', 'tool_name': tc.function.name,
                   'content': f"Tool '{tc.function.name}' does not exist. Available tools: {', '.join(tool_dictionary)}."})
      else:
-         break
+         return response.message.content
      if counter == 0:
         raise AIApplicationError("Tool failed to fetch result within the Threshold",AppConfig.LOOP_COUNTER)
-    return response.message.content
               
          
 def get_prompt():
